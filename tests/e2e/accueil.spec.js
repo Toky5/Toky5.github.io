@@ -42,8 +42,9 @@ test.describe('page d’accueil', () => {
     await expect(page.locator('[data-current-year]')).toHaveText(String(new Date().getFullYear()));
   });
 
-  test('sert le CV en PDF', async ({ request }) => {
-    const response = await request.get('/assets/docs/CV_Toky_Erick_Rabenantoandro.pdf');
+  test('sert le CV en PDF à l’adresse du lien « CV (PDF) »', async ({ page, request }) => {
+    const href = await page.getByRole('link', { name: 'CV (PDF)' }).getAttribute('href');
+    const response = await request.get(`/${href}`);
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toBe('application/pdf');
   });
