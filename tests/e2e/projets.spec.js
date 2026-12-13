@@ -1,5 +1,11 @@
 import { expect, test } from './fixtures.js';
 
+/** État de lecture d'une vidéo de la page. */
+const playback = (element) => {
+  const video = /** @type {HTMLVideoElement} */ (element);
+  return { muted: video.muted, loop: video.loop, paused: video.paused };
+};
+
 // Sans « #projets » dans l'adresse : le défilement doux vers l'ancre déplacerait les lignes pendant le test.
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -50,7 +56,10 @@ test.describe('fiche projet', () => {
     const sheet = page.getByRole('dialog');
     await expect(sheet).toBeVisible();
     await expect(sheet.getByRole('heading', { level: 2 })).toHaveText('Assistant RAG juridique et agents LLM');
-    await expect(sheet.getByText('Code privé pour l’instant')).toBeVisible();
+    await expect(sheet.getByRole('link', { name: 'Voir le code' })).toHaveAttribute(
+      'href',
+      'https://github.com/Toky5/Assistant-Loi-25',
+    );
     await expect(page.locator('.work-cursor[data-visible]')).toHaveCount(0);
 
     await sheet.getByRole('button', { name: 'Projet suivant : MaVille' }).click();
@@ -62,10 +71,30 @@ test.describe('fiche projet', () => {
     await expect(sheet).toBeHidden();
   });
 
+  test('montre la démonstration filmée de l’assistant RAG, qui tourne en boucle sans son', async ({ page }) => {
+    await page.getByRole('button', { name: /^RAG juridique/ }).click();
+    const video = page.getByRole('dialog').locator('video');
+
+    await expect(video).toHaveAttribute('src', 'assets/media/demo-rag-loi25.mp4');
+    await expect(page.getByRole('dialog').locator('figcaption')).toContainText('articles cités');
+    await expect.poll(() => video.evaluate(playback)).toEqual({ muted: true, loop: true, paused: false });
+  });
+
   test('se ferme avec le bouton rond', async ({ page }) => {
     await page.getByRole('button', { name: /^MaVille/ }).click();
     await page.getByRole('button', { name: 'Fermer le projet' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();
+  });
+});
+
+test.describe('avec « réduire les animations »', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('la démonstration ne démarre pas seule et propose les commandes de lecture', async ({ page }) => {
+    await page.getByRole('button', { name: /^RAG juridique/ }).click();
+    const video = page.getByRole('dialog').locator('video');
+    await expect(video).toHaveAttribute('controls', '');
+    expect((await video.evaluate(playback)).paused).toBe(true);
   });
 });
 

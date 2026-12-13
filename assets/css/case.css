@@ -157,6 +157,29 @@
   rotate: -8deg;
 }
 
+/* Démonstration : une fenêtre de l'application, à côté de sa légende */
+.case__demo {
+  display: grid;
+  grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+  align-items: end;
+  gap: 1.25rem clamp(2.5rem, 6vw, 6rem);
+}
+
+.case__demo-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--c-pencil);
+  border-radius: var(--radius-cover);
+  background-color: var(--white);
+}
+
+.case__demo-caption {
+  max-width: 24rem;
+  color: var(--c-muted);
+  text-wrap: pretty;
+}
+
 .case__links {
   display: flex;
   flex-wrap: wrap;
@@ -164,7 +187,8 @@
 }
 
 @media (max-width: 50rem) {
-  .case__body {
+  .case__body,
+  .case__demo {
     grid-template-columns: 1fr;
   }
 }

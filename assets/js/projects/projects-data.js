@@ -1,7 +1,7 @@
 /*
  * Projets affichés par l'îlot React, en français (fr) et en anglais (en).
  * Pour ajouter un projet : ajouter un objet à `projects` (du plus récent au plus ancien)
- * et, si besoin, une couverture dans covers/.
+ * et, si besoin, une couverture dans covers/ et une vidéo de démonstration (demo) dans assets/media/.
  */
 const NBSP = ' '; // espace insécable : « Loi 25 », « 205 extraits », avant « : »
 
@@ -38,7 +38,17 @@ export const projects = [
         'In progress: semantic search with pgvector and answers citing the relevant articles (Law 25, GDPR, PIPEDA).',
       ],
     },
-    privateCode: true,
+    demo: {
+      video: 'assets/media/demo-rag-loi25.mp4',
+      poster: 'assets/media/demo-rag-loi25.jpg',
+      width: 800,
+      height: 898,
+      caption: {
+        fr: `Démonstration${NBSP}: l’assistant répond avec les articles cités, et dit quand la loi ne répond pas.`,
+        en: 'Demo: the assistant answers with the cited sections, and says when the law has no answer.',
+      },
+    },
+    code: 'https://github.com/Toky5/Assistant-Loi-25',
   },
   {
     id: 'maville',
@@ -86,7 +96,7 @@ export const ui = {
     period: 'Période',
     result: 'Résultat clé',
     next: (title) => `Projet suivant${NBSP}: ${title}`,
-    privateCode: 'Code privé pour l’instant',
+    code: 'Voir le code',
   },
   en: {
     view: 'View',
@@ -96,6 +106,6 @@ export const ui = {
     period: 'Period',
     result: 'Key result',
     next: (title) => `Next project: ${title}`,
-    privateCode: 'Code is private for now',
+    code: 'View the code',
   },
 };

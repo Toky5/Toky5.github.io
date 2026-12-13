@@ -4,6 +4,7 @@
  * Le projet affiché est conservé pendant l'animation de fermeture.
  */
 import { createElement as h, Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from '../core/motion.js';
 import { localize } from '../lib/localize.js';
 import { ProjectCover } from './ProjectCover.js';
 
@@ -91,10 +92,23 @@ export function ProjectDialog({ project, nextProject, lang, text, onNext, onClos
               localize(shown.details, lang).map((point) => h('li', { key: point }, point)),
             ),
           ),
+          shown.demo &&
+            h(
+              'figure',
+              { className: 'case__demo' },
+              h(DemoVideo, { key: shown.id, demo: shown.demo, label: localize(shown.demo.caption, lang) }),
+              h('figcaption', { className: 'case__demo-caption' }, localize(shown.demo.caption, lang)),
+            ),
           h(
             'div',
             { className: 'case__links' },
-            shown.privateCode && h('p', { className: 'button-pill button-pill--static' }, text.privateCode),
+            shown.code &&
+              h(
+                'a',
+                { className: 'button-pill', href: shown.code, rel: 'noopener', target: '_blank', 'data-magnetic': '' },
+                h('span', { className: 'button-fill', 'aria-hidden': true }),
+                h('span', null, text.code),
+              ),
             nextProject &&
               h(
                 'button',
@@ -106,6 +120,38 @@ export function ProjectDialog({ project, nextProject, lang, text, onNext, onClos
         ),
       ),
   );
+}
+
+/**
+ * Démonstration filmée, muette et en boucle. Avec « réduire les animations »,
+ * elle ne démarre pas seule : l'image d'aperçu s'affiche avec les commandes de lecture.
+ */
+function DemoVideo({ demo, label }) {
+  const videoRef = useRef(null);
+  const reduced = prefersReducedMotion();
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || reduced) return;
+    // muted en propriété : React ne pose pas l'attribut, et les navigateurs n'acceptent la lecture automatique que sans son.
+    video.muted = true;
+    video.play().catch(() => {}); // lecture refusée (mode économie d'énergie) : l'image d'aperçu reste affichée
+  }, [reduced]);
+
+  return h('video', {
+    ref: videoRef,
+    className: 'case__demo-video',
+    src: demo.video,
+    poster: demo.poster,
+    width: demo.width,
+    height: demo.height,
+    muted: true,
+    loop: true,
+    playsInline: true,
+    controls: reduced,
+    preload: reduced ? 'none' : 'auto',
+    'aria-label': label,
+  });
 }
 
 function metaItem(label, value) {

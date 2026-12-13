@@ -3,6 +3,7 @@
  * fiche affichent, dans les deux langues, avec la typographie du reste du site.
  */
 import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 import { hasCover } from '../../assets/js/projects/covers/index.js';
 import { projects, ui } from '../../assets/js/projects/projects-data.js';
@@ -17,6 +18,7 @@ function displayedTexts(project) {
     for (const field of TRANSLATED_FIELDS) texts.push([lang, project[field][lang]]);
     texts.push([lang, project.result.value[lang]], [lang, project.result.text[lang]]);
     for (const detail of project.details[lang]) texts.push([lang, detail]);
+    if (project.demo) texts.push([lang, project.demo.caption[lang]]);
   }
   return texts;
 }
@@ -62,8 +64,18 @@ describe('projets', () => {
         }
       });
 
-      it('déclare privateCode seulement comme un booléen', () => {
-        if ('privateCode' in project) assert.equal(typeof project.privateCode, 'boolean');
+      it('a une démonstration complète si elle en a une : vidéo MP4, image d’aperçu et légende', async () => {
+        if (!project.demo) return;
+        const { video, poster, width, height, caption } = project.demo;
+        assert.match(video, /^assets\/media\/.+\.mp4$/);
+        assert.match(poster, /^assets\/media\/.+\.(jpg|png|webp)$/);
+        for (const file of [video, poster]) await access(new URL(`../../${file}`, import.meta.url));
+        assert.ok(Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0);
+        for (const lang of LANGS) assert.ok(caption[lang]?.trim(), `caption.${lang}`);
+      });
+
+      it('pointe, s’il donne son code, vers un dépôt GitHub', () => {
+        if ('code' in project) assert.match(project.code, /^https:\/\/github\.com\/Toky5\/[\w.-]+$/);
       });
     });
   }

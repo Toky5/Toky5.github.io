@@ -68,9 +68,3 @@
   border-color: var(--c-pen);
   color: var(--c-on-pen);
 }
-
-/* Même forme, sans action (ex. « code privé ») */
-.button-pill--static {
-  border-style: dashed;
-  color: var(--c-muted);
-}
